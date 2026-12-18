@@ -1,12 +1,12 @@
 #include <iostream>
 #include <string>
-#include <array> 
-#include <vector>  
+#include <array>
+#include <vector>
 #include <algorithm>
 #include <sstream>
 #include <utility>
 #include <cmath>
-#include <cstdlib> 
+#include <cstdlib>
 #include <unordered_map>
 #include <unordered_set>
 #include <deque>
@@ -17,25 +17,44 @@
 #include <map>
 #include <cctype>
 #include <climits>
+#include <random>
+#include <stack>
+using namespace std;
 typedef long double ld;
 typedef long long ll;
 typedef unsigned long long ull;
+typedef string str;
 #define Yes cout << "Yes" << endl
 #define No cout << "No" << endl
 #define fori(i,n) for (int i = 0; i < (int)(n); i++)
 #define forii(i,s,e) for (int i = s; i < (int)(e); i++)
+#define forg(i,n) for (int i = n - 1; i >= 0; i--)
 #define vl vector<ll>
 #define vvl vector<vector<ll>>
 #define vvc vector<vector<char>>
 #define vs vector<string>
 #define vb vector<bool>
-#define vp vector<pair<ll, ll>> 
+#define vp vector<pair<ll, ll>>
+#define pq priority_queue<ll>
+#define pq_rev priority_queue<int, vector<int>, greater<int>>
 #define pq_pair priority_queue<pair<ll, ll>>
+#define qu queue<ll>
 #define sort2(v) sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.second < b.second; })
+#define sort_col(v,c) sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a[c] < b[c]; })
 #define rev(v) reverse(v.begin(), v.end())
 #define sort_desc(v) sort(v.begin(), v.end(), greater<decltype(v[0])>())
+#define out(n) cout<<n<<endl
+#define st(A) sort(A.begin(),A.end())
+const ll LIM = 1000000000000000000LL;
+const ll MOD = 1000000007;
 ll INF=2e18;
-const ll MOD = 1000000007LL;
+struct FastIO {
+    FastIO() {
+        ios::sync_with_stdio(false);
+        cin.tie(nullptr);
+    }
+} fast_io;
+
 //繰り返し2乗法
 ll modpow(ll a,ll b,ll mod){
     ll ans=1;
@@ -61,13 +80,13 @@ struct Edge
 ll dikstra(const vector<vector<Edge>>& graph,ll S, ll T)//スタートS,ゴールT
 {
     ll N=(ll)graph.size()-1;
-    vector<ll> dist(N+1,INF);
-    priority_queue<pair<ll, ll>,vector<pair<ll, ll>>,greater<pair<ll, ll>>> pq;
+    vl dist(N+1,INF);
+    priority_queue<pair<ll, ll>,vector<pair<ll, ll>>,greater<pair<ll, ll>>> min_heap;
     dist[S]=0;
-    pq.push({0,S});
-    while (!pq.empty()) {
-    auto [d, v] = pq.top();
-    pq.pop();
+    min_heap.push({0,S});
+    while (!min_heap.empty()) {
+    auto [d, v] = min_heap.top();
+    min_heap.pop();
 
     // 古い距離情報は無視
     if (d != dist[v]) continue;
@@ -81,7 +100,7 @@ ll dikstra(const vector<vector<Edge>>& graph,ll S, ll T)//スタートS,ゴー�
 
         if (dist[nv] > d + cost) {
             dist[nv] = d + cost;
-            pq.push({dist[nv], nv});
+            min_heap.push({dist[nv], nv});
         }
         }
     }
@@ -113,7 +132,7 @@ int main() {
     }
 
     // ③ ライブラリを呼び出す
-    ll ans = dijkstra(graph, S, T);
+    ll ans = dikstra(graph, S, T);
 
     // ④ 答えを出力する
     if (ans == INF) {
@@ -144,7 +163,7 @@ ll modpow(ll a, ll b) {
 }
 
 //nCrの計算ライブラリ
-vector<ll> fact, invfact;
+vl fact, invfact;
 // 前計算：最大 N までの nCr に対応
 void init_nCr(ll N) {
     fact.assign(N + 1, 1);
@@ -279,3 +298,43 @@ int main() {
 }
 
 */
+
+struct RollingHash {
+private:
+    static constexpr ll BASE = 31;
+    static constexpr ll MOD1 = 1000000007;
+    static constexpr ll MOD2 = 1000000009;
+
+    vl hash1, hash2;
+    vl power1, power2;
+
+public:
+    // 英小文字の文字列を前処理する。
+    explicit RollingHash(const str& s)
+        : hash1(s.size() + 1, 0), hash2(s.size() + 1, 0),
+          power1(s.size() + 1, 1), power2(s.size() + 1, 1) {
+        int n = (int)s.size();
+
+        fori(i,n) {
+            int value = s[i] - 'a' + 1;
+
+            hash1[i + 1] = (hash1[i] * BASE + value) % MOD1;
+            hash2[i + 1] = (hash2[i] * BASE + value) % MOD2;
+
+            power1[i + 1] = power1[i] * BASE % MOD1;
+            power2[i + 1] = power2[i] * BASE % MOD2;
+        }
+    }
+
+    // 0始まりの区間 [l, r) のハッシュを返す。
+    pair<ll, ll> get(int l, int r) const {
+        int length = r - l;
+
+        ll left1 = hash1[l] * power1[length] % MOD1;
+        ll left2 = hash2[l] * power2[length] % MOD2;
+
+        ll value1 = (hash1[r] - left1 + MOD1) % MOD1;
+        ll value2 = (hash2[r] - left2 + MOD2) % MOD2;
+        return {value1, value2};
+    }
+};
