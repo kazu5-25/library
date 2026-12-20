@@ -338,3 +338,39 @@ public:
         return {value1, value2};
     }
 };
+struct Doubling {
+private:
+    vvl jump;
+
+public:
+    // next[i] は i から1回進んだ先。
+    // maxSteps は advance() に渡す移動回数の最大値。
+    Doubling(const vl& next, ll maxSteps) {
+        int levels = 1;
+        for (ll steps = maxSteps; steps > 1; steps /= 2) {
+            ++levels;
+        }
+
+        jump.assign(levels, vl(next.size()));
+        jump[0] = next;
+
+        for (int d = 1; d < levels; ++d) {
+            for (int i = 0; i < static_cast<int>(next.size()); ++i) {
+                ll mid = jump[d - 1][i];
+                jump[d][i] = jump[d - 1][mid];
+            }
+        }
+    }
+
+    // position から steps 回進んだ先を返す。
+    // 0 <= steps <= maxSteps の範囲で使う。
+    ll advance(ll position, ll steps) const {
+        for (int d = 0; steps > 0; ++d) {
+            if (steps % 2 == 1) {
+                position = jump[d][position];
+            }
+            steps /= 2;
+        }
+        return position;
+    }
+};
