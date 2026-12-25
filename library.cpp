@@ -374,3 +374,69 @@ public:
         return position;
     }
 };
+
+
+template <class T>
+struct SegmentTree {
+private:
+    int size = 1;
+    std::vector<T> tree;
+    T identity;
+    T (*merge)(T, T);
+
+public:
+    // initial は各要素の初期値。identity は空区間の値。
+    SegmentTree(int n, T initial, T identity, T (*merge)(T, T))
+        : identity(identity), merge(merge) {
+        while (size < n) {
+            size *= 2;
+        }
+
+        tree.assign(2 * size, identity);
+
+        for (int i = 0; i < n; ++i) {
+            tree[size + i] = initial;
+        }
+
+        for (int node = size - 1; node > 0; --node) {
+            tree[node] = merge(tree[2 * node], tree[2 * node + 1]);
+        }
+    }
+
+    // 0始まりの pos 番目を value に置き換える
+    void update(int pos, T value) {
+        int node = size + pos;
+        tree[node] = value;
+
+        while (node > 1) {
+            node /= 2;
+            tree[node] = merge(tree[2 * node], tree[2 * node + 1]);
+        }
+    }
+
+    // 0始まりの区間 [left, right) の値を返す
+    T query(int left, int right) const {
+        left += size;
+        right += size;
+
+        T leftResult = identity;
+        T rightResult = identity;
+
+        while (left < right) {
+            if (left % 2 == 1) {
+                leftResult = merge(leftResult, tree[left]);
+                ++left;
+            }
+
+            if (right % 2 == 1) {
+                --right;
+                rightResult = merge(tree[right], rightResult);
+            }
+
+            left /= 2;
+            right /= 2;
+        }
+
+        return merge(leftResult, rightResult);
+    }
+};
